@@ -1,3 +1,4 @@
+
 name: Reusable Django CI
 
 on:
@@ -13,8 +14,12 @@ permissions:
 
 jobs:
   django-check:
-    name: Django compatibility check
+    name: Django compatibility and security analysis
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
 
     defaults:
       run:
@@ -23,6 +28,8 @@ jobs:
     steps:
       - name: Checkout application
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -47,3 +54,14 @@ jobs:
 
       - name: Check Django application
         run: python manage.py check
+
+      - name: Authenticate to SonarQube Cloud
+        id: sonar-auth
+        uses: SonarSource/sonarqube-auth-action@v1
+
+      - name: Run SonarQube Cloud analysis
+        uses: SonarSource/sonarqube-scan-action@v8
+        with:
+          args: >
+            -Dsonar.organization=${{ steps.sonar-auth.outputs.organization }}
+            -Dsonar.projectKey=${{ steps.sonar-auth.outputs.project-key }}
