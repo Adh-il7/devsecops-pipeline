@@ -52,6 +52,12 @@ jobs:
             "mysqlclient==2.2.7" \
             "Pillow"
 
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
+
+      - name: Audit Python dependencies
+        run: pip-audit
+
       - name: Check Django application
         run: python manage.py check
 
