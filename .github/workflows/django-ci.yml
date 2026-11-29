@@ -52,6 +52,13 @@ jobs:
             "mysqlclient==2.2.7" \
             "Pillow>=13.0.0"
 
+
+      - name: Verify installed package versions
+        run: |
+          python -m pip show Pillow setuptools
+          python -m pip check
+
+
       - name: Install pip-audit
         run: python -m pip install pip-audit
 
